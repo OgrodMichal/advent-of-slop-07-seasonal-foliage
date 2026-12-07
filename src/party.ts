@@ -1,5 +1,6 @@
 import { S, css, glow, gy, raw, sc } from './scene';
 import { BENCH_X } from './events';
+import { type HairStyle, drawHairBack, drawHead } from './toon';
 import { trees } from './trees';
 import { type RGB, env, hash, lerp } from './util';
 
@@ -266,6 +267,8 @@ const DANCERS: { x: number; f: number; shirt: RGB; legs: RGB; skin: RGB; hair: R
   },
 ];
 
+const STYLES: HairStyle[] = ['short', 'curly', 'long', 'pony', 'short'];
+
 function dancer(dn: (typeof DANCERS)[number]): void {
   const a = partyLevel();
   if (a < 0.01) return;
@@ -314,31 +317,36 @@ function dancer(dn: (typeof DANCERS)[number]): void {
     }
   }
   ctx.stroke();
-  // Body and head.
-  ctx.strokeStyle = css(dn.shirt);
-  ctx.lineWidth = 22 * s;
-  ctx.beginPath();
-  ctx.moveTo(x + lean, hip - 6 * s);
-  ctx.lineTo(x + lean * 1.3, neck + 10 * s);
-  ctx.stroke();
+  // Hair down the back first, then the body over it, then the head.
   const hx = x + lean * 1.5;
-  const hy = neck - 10 * s;
-  ctx.fillStyle = css(dn.skin);
-  ellipse(hx, hy, 10 * s, 11 * s);
-  ctx.fill();
-  ctx.fillStyle = css(dn.hair);
+  const hy = neck - 12 * s;
+  const who = DANCERS.indexOf(dn);
+  const face = { skin: dn.skin, hair: dn.hair, style: STYLES[who % STYLES.length]! };
+  const turn = Math.sin(b * Math.PI * 0.5) * 0.7;
+  drawHairBack(css, hx, hy, 14 * s, face, { turn, seed: who + 20 });
+  const tx = x + lean * 1.3;
+  ctx.fillStyle = css(dn.shirt);
   ctx.beginPath();
-  ctx.arc(hx, hy - 2 * s, 10.6 * s, Math.PI, TAU);
+  ctx.moveTo(tx - 13 * s, neck + 4 * s);
+  ctx.quadraticCurveTo(tx, neck - 2 * s, tx + 13 * s, neck + 4 * s);
+  ctx.quadraticCurveTo(x + lean + 11 * s, (neck + hip) / 2, x + lean + 10 * s, hip + 2 * s);
+  ctx.lineTo(x + lean - 10 * s, hip + 2 * s);
+  ctx.quadraticCurveTo(x + lean - 11 * s, (neck + hip) / 2, tx - 13 * s, neck + 4 * s);
   ctx.fill();
+  drawHead(css, hx, hy, 14 * s, face, {
+    turn: Math.sin(b * Math.PI * 0.5) * 0.7,
+    mouth: Math.floor(b / 4) % 2 === 0 ? 'grin' : 'smile',
+    seed: who + 20,
+  });
   // A party hat.
   ctx.fillStyle = css(BRIGHT[(Math.round(dn.ph * 4) + 1) % BRIGHT.length]!);
   ctx.beginPath();
-  ctx.moveTo(hx - 7 * s, hy - 9 * s);
-  ctx.lineTo(hx + 1 * s, hy - 30 * s);
-  ctx.lineTo(hx + 8 * s, hy - 9 * s);
+  ctx.moveTo(hx - 8 * s, hy - 12 * s);
+  ctx.lineTo(hx + 1 * s, hy - 38 * s);
+  ctx.lineTo(hx + 9 * s, hy - 12 * s);
   ctx.fill();
   ctx.fillStyle = css([255, 255, 255]);
-  ellipse(hx + 1 * s, hy - 30 * s, 2.6 * s, 2.6 * s);
+  ellipse(hx + 1 * s, hy - 38 * s, 3 * s, 3 * s);
   ctx.fill();
   ctx.globalAlpha = 1;
 }

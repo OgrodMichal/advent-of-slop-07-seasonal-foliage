@@ -1,6 +1,7 @@
 import { S, css, glow, gy, raw, sc } from './scene';
 
 import { BENCH_X } from './events';
+import { type Face, drawHairBack, drawHead } from './toon';
 import { SPRUCE_F, SPRUCE_X } from './trees';
 import { type RGB, env, lerp, smooth } from './util';
 
@@ -289,29 +290,33 @@ function figure(
     ctx.lineTo(x + reach, y - Math.max(0, side * Math.cos(step * Math.PI)) * 4 * s);
   }
   ctx.stroke();
+  const hx = x + dir * 3 * s;
+  const hy = neck - 11 * s;
+  const r = 13 * s;
+  const face: Face = {
+    skin: [240, 200, 170],
+    hair: coat[0] > 150 ? [60, 40, 32] : [150, 90, 44],
+    style: coat[1] > 100 ? 'pony' : 'short',
+  };
+  drawHairBack(lit, hx, hy, r, face, { turn: dir * 0.75, seed: coat[0] });
   ctx.strokeStyle = lit(coat);
   ctx.lineWidth = 21 * s;
   ctx.beginPath();
   ctx.moveTo(x, hip - 4 * s);
   ctx.lineTo(x + dir * 2 * s, neck + 9 * s);
   ctx.stroke();
-  const hx = x + dir * 3 * s;
-  const hy = neck - 9 * s;
-  ctx.fillStyle = lit([236, 196, 164]);
-  ellipse(hx, hy, 9.4 * s, 10.4 * s);
-  ctx.fill();
-  // A woolly hat once it is cold, hair before.
-  ctx.fillStyle = lit(S.d > 60 ? [190, 60, 60] : [80, 52, 36]);
-  ctx.beginPath();
-  ctx.arc(hx - dir * 1 * s, hy - 2 * s, 10 * s, Math.PI, TAU);
-  ctx.fill();
+  drawHead(lit, hx, hy, r, face, { turn: dir * 0.75, seed: coat[0] });
+  // A woolly hat once it is cold.
   if (S.d > 60) {
-    ellipse(hx - dir * 1 * s, hy - 13 * s, 3 * s, 3 * s);
+    ctx.fillStyle = lit([196, 60, 64]);
+    ctx.beginPath();
+    ctx.arc(hx, hy - r * 0.3, r * 1.1, Math.PI, TAU);
+    ctx.fill();
+    ctx.fillStyle = lit([240, 236, 226]);
+    ctx.fillRect(hx - r * 1.14, hy - r * 0.42, r * 2.28, r * 0.3);
+    ellipse(hx, hy - r * 1.45, r * 0.28, r * 0.28);
     ctx.fill();
   }
-  ctx.fillStyle = lit([40, 30, 30]);
-  ellipse(hx + dir * 4.6 * s, hy, 1.2 * s, 1.4 * s);
-  ctx.fill();
   return [neck, hip];
 }
 

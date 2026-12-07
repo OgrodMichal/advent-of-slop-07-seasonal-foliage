@@ -892,10 +892,10 @@ function drawCottage(): void {
   ctx.fillRect(dx + 8 * s, y - 31 * s, 3 * s, 3 * s);
 
   // Windows: dark glass by day, lamplight from dusk.
-  for (const [i, wx] of [x - w * 0.56, x + w * 0.62].entries()) {
-    const ww = 46 * s;
-    const wh = 46 * s;
-    const wy = y - 78 * s;
+  for (const [i, wx] of [x - w * 0.57, x + w * 0.64].entries()) {
+    const ww = 56 * s;
+    const wh = 54 * s;
+    const wy = y - 86 * s;
     ctx.fillStyle = css([236, 230, 216]);
     ctx.fillRect(wx - ww / 2 - 4 * s, wy - 4 * s, ww + 8 * s, wh + 8 * s);
     ctx.fillStyle = raw(mix(scale3([52, 70, 90]), [255, 204, 116], lit));
@@ -1126,7 +1126,7 @@ let last = performance.now();
 let started = false;
 
 function frame(now: number): void {
-  const dt = Math.min((now - last) / 1000, 0.1);
+  const dt = clamp((now - last) / 1000, 0, 0.1); // the first frame's clock can read a hair before our start
   last = now;
   S.time += dt;
   const target = targetDay();
