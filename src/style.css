@@ -1,0 +1,165 @@
+html,
+body {
+  margin: 0;
+  background: #0a0e1c;
+  color: #fff;
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+}
+
+/* The page is only as tall as the year is long: scrolling is the calendar. */
+#app {
+  height: 2400vh;
+}
+
+canvas#scene {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: block;
+}
+
+.hud {
+  position: fixed;
+  left: clamp(16px, 4vw, 48px);
+  right: clamp(16px, 4vw, 48px);
+  bottom: clamp(34px, 6vh, 56px);
+  pointer-events: none;
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.55),
+    0 0 18px rgb(0 0 0 / 0.45);
+}
+
+.hud .date {
+  font-size: clamp(26px, 4.4vw, 46px);
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+}
+
+.hud .caption {
+  margin-top: 6px;
+  min-height: 1.4em;
+  font-size: clamp(14px, 1.9vw, 19px);
+  font-style: italic;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  max-width: 34em;
+}
+
+.hud .caption.on {
+  opacity: 0.95;
+}
+
+.rail {
+  position: fixed;
+  left: clamp(16px, 4vw, 48px);
+  right: clamp(16px, 4vw, 48px);
+  bottom: 14px;
+  height: 14px;
+  pointer-events: none;
+  font:
+    10px/1 system-ui,
+    sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.75);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
+
+.rail .line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: rgb(255 255 255 / 0.3);
+}
+
+.rail .fill {
+  position: absolute;
+  left: 0;
+  top: -0.5px;
+  height: 2px;
+  background: #fff;
+  width: 0;
+}
+
+.rail .tick {
+  position: absolute;
+  top: 5px;
+  transform: translateX(-50%);
+}
+
+.rail .tick::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -7px;
+  width: 1px;
+  height: 5px;
+  background: rgb(255 255 255 / 0.6);
+}
+
+.hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 44%;
+  text-align: center;
+  pointer-events: none;
+  font-size: clamp(15px, 2.2vw, 20px);
+  font-style: italic;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+  transition: opacity 0.8s ease;
+}
+
+.hint span {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  animation: nudge 1.8s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  50% {
+    transform: translateY(7px);
+  }
+}
+
+.sound {
+  position: fixed;
+  right: clamp(16px, 4vw, 48px);
+  bottom: clamp(34px, 6vh, 56px);
+  padding: 8px 14px;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.28);
+  color: #fff;
+  font:
+    13px/1 system-ui,
+    sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+.sound:hover {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.sound:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* The party has started and the browser is still waiting for a click before it will play. */
+.sound.wanted {
+  background: #e8465a;
+  border-color: #fff;
+  animation: nudge 0.95s ease-in-out infinite;
+}
+
+.sound.wanted::after {
+  content: ' — click for music';
+}
